@@ -1,0 +1,30 @@
+# Registro de Autos AGP — asignación, entrega y revisión mensual (/opt/agentes/vehiculos)
+# La raíz y /entrada/* son la página pública de entrada (la sirve la misma app desde public/entrada).
+# Todo lo demás (la app en /tablero, /api, actas, QR) pide usuario y clave: la clave en claro está en
+# /opt/agentes/vehiculos/ACCESO.txt. El hash lo conserva deploy.sh desde el archivo anterior.
+# Caddy reenvía el usuario autenticado en X-Remote-User; la app lo usa como actor del AuditLog.
+vehiculos.agptrcompanies.com {
+	import seguridad
+
+	@publico path / /entrada /entrada/* /assets/* /favicon.ico /manifest.webmanifest
+	handle @publico {
+		reverse_proxy vehiculos-agp:3006 {
+			# Nadie puede hacerse pasar por un usuario desde la parte pública
+			header_up -X-Remote-User
+		}
+	}
+
+	handle {
+		basic_auth {
+			agp __HASH__
+		}
+		# Firmas en base64 y formularios: nada legítimo supera 2 MB
+		request_body {
+			max_size 2MB
+		}
+		reverse_proxy vehiculos-agp:3006 {
+			# La app registra en la auditoría el usuario que entró (reemplaza lo que mande el navegador)
+			header_up X-Remote-User {http.auth.user.id}
+		}
+	}
+}

@@ -1,0 +1,46 @@
+{
+  "name": "registro-autos-agp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistema agéntico de asignación, inspección y entrega de vehículos para Grupo AGP (ISO 9001:2015)",
+  "scripts": {
+    "dev": "next dev -p 3006",
+    "build": "prisma generate && next build",
+    "start": "next start -p 3006",
+    "lint": "next lint",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "prisma:seed": "tsx prisma/seed.ts",
+    "prisma:seed-revision": "tsx prisma/seed-revision.ts",
+    "prisma:studio": "prisma studio -p 5556",
+    "agent:coordinator": "tsx src/lib/agents/coordinator.ts",
+    "agent:centinela": "tsx src/lib/agents/centinela/runner.ts",
+    "test-agents": "tsx scripts/test-agents.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.1",
+    "@types/qrcode": "^1.5.6",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.1.0",
+    "exceljs": "^4.4.0",
+    "html5-qrcode": "^2.3.8",
+    "lucide-react": "^0.475.0",
+    "next": "^15.2.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.0.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.4",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "autoprefixer": "^10.6.2",
+    "postcss": "^8.5.3",
+    "prisma": "^6.4.1",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

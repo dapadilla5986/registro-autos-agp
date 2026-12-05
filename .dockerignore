@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.env
+.env.*
+deploy
+prisma/*.db
+prisma/*.db-journal
+prisma/*.bak*
+*.log
+.DS_Store
+tsconfig.tsbuildinfo
+landing-src
+COSTOS.md

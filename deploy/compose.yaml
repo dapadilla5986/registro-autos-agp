@@ -1,0 +1,44 @@
+# Registro de Autos AGP — servidor de agentes AGP: /opt/agentes/vehiculos
+# Plantilla del servidor: sin "ports:", red externa "proxy" para Caddy, solo lectura y con límites.
+name: vehiculos
+
+services:
+  app:
+    build:
+      context: ./src
+    image: vehiculos-agp:latest
+    container_name: vehiculos-agp
+    restart: unless-stopped
+    environment:
+      HOME: /tmp
+      CHECKPOINT_DISABLE: "1"
+    expose:
+      - "3006"
+    volumes:
+      - datos:/app/data           # SQLite (registro.db)
+    networks:
+      - proxy
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=100,gid=101
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 512M
+
+volumes:
+  datos:
+
+networks:
+  proxy:
+    external: true

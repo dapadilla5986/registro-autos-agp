@@ -1,0 +1,346 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* =========================================================
+   Registro de Autos · AGP
+   Estándar visual AGP (UI-AGP-001, 2026-11-15): el acabado de LoroAPI —escena desenfocada del patio,
+   menú de vidrio azul noche, tarjetas de vidrio esmerilado blanco, Baloo 2 + Nunito, sombras en capas—
+   con el azul AGP como marca. Tokens idénticos a Cotizaciones (public/styles.css).
+   Las páginas de impresión (acta, imprimir-qr) no llevan .app-ui y conservan su hoja blanca.
+   ========================================================= */
+:root {
+  /* Marca */
+  --brand: #1f78f0; --brand-strong: #1746c9; --brand-deep: #12358f; --brand-foreground: #fff;
+  --brand-tint: color-mix(in srgb, var(--brand) 12%, transparent);
+  --brand-soft: color-mix(in srgb, var(--brand) 7%, transparent);
+  --brand-glow: color-mix(in srgb, var(--brand) 28%, transparent);
+  /* Superficies y texto */
+  --bg: #f4f7fb; --bg-2: #edf2f9; --surface: #fff; --surface-2: #f7f9fd;
+  --ink: #0f2240; --fg: #2d3b52; --fg-muted: #5d6f8c; --fg-faint: #8796ae;
+  --border: rgba(15, 34, 64, .1); --border-soft: rgba(15, 34, 64, .06); --border-strong: rgba(15, 34, 64, .16);
+  --ring: color-mix(in srgb, var(--brand) 45%, transparent);
+  /* Semánticos */
+  --success: #079455; --success-bg: rgba(7, 148, 85, .12); --success-fg: #05603a;
+  --warning: #f79009; --warning-bg: rgba(247, 144, 9, .13); --warning-fg: #b45309;
+  --danger: #f04438; --danger-bg: rgba(240, 68, 56, .12); --danger-fg: #d92d20;
+  /* Radios, controles, sombras, curvas */
+  --r-xs: 6px; --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+  --ctl-h-sm: 36px; --ctl-h-md: 46px; --ctl-h-lg: 54px;
+  --sh-xs: 0 1px 2px rgba(15, 34, 64, .05);
+  --sh-sm: 0 2px 8px rgba(15, 34, 64, .05), 0 1px 2px rgba(15, 34, 64, .04);
+  --sh-md: 0 8px 24px rgba(15, 34, 64, .07), 0 2px 6px rgba(15, 34, 64, .04);
+  --sh-lg: 0 24px 60px rgba(15, 34, 64, .11), 0 6px 18px rgba(15, 34, 64, .06);
+  --sh-brand: 0 8px 22px color-mix(in srgb, var(--brand) 30%, transparent);
+  --sh-brand-sm: 0 3px 10px color-mix(in srgb, var(--brand) 24%, transparent);
+  --ease: cubic-bezier(.16, 1, .3, 1); --spring: cubic-bezier(.34, 1.4, .64, 1);
+  --font-display: var(--font-baloo), "Baloo 2", ui-rounded, system-ui, sans-serif;
+  --font-body: var(--font-nunito), "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Vidrio de las tarjetas sobre la escena */
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, .84), rgba(255, 255, 255, .7));
+  --glass-sh: inset 0 1px 0 rgba(255, 255, 255, .95), 0 14px 34px -16px rgba(15, 34, 64, .28), 0 2px 6px rgba(15, 34, 64, .05);
+  --grad-brand: linear-gradient(150deg, color-mix(in srgb, var(--brand) 88%, white), var(--brand-strong));
+  --grad-noche: linear-gradient(150deg, var(--brand-deep), #0d2a66);
+  --side-w: 296px;
+
+  /* Compatibilidad con las páginas claras (acta / QR) */
+  --background: #fff;
+  --foreground: var(--ink);
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--brand-tint); color: var(--ink); }
+input, textarea { caret-color: var(--brand); }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb { background: rgba(15, 34, 64, .16); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: rgba(15, 34, 64, .26); }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* App principal (page.tsx pone .tema-app en <html>): fondo claro + la escena del patio desenfocada */
+html.tema-app { color-scheme: light; background-color: var(--bg); }
+html.tema-app body { background-color: transparent; color: var(--fg); font-size: 15px; line-height: 1.55; }
+html.tema-app body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 520px at 88% -8%, rgba(255, 255, 255, .55), transparent 70%),
+    linear-gradient(90deg, rgba(244, 247, 251, .05) 0, rgba(244, 247, 251, .5) 340px, rgba(244, 247, 251, .66) 100%),
+    url(/img/escena-panel.webp) center / cover no-repeat;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(1.05); }
+}
+.pulse-agent { animation: pulseGlow 2s infinite ease-in-out; }
+
+@keyframes fadeIn { from { opacity: 0; } }
+.animate-fadeIn { animation: fadeIn .25s var(--ease) backwards; } /* sin relleno final: una animación retenida crea una pila propia y deja los modales bajo la barra */
+@keyframes vista-in { from { opacity: 0; transform: translateY(10px); } }
+.vista-entra { animation: vista-in .45s var(--ease) backwards; } /* backwards: al terminar no deja transform, que atraparía los modales fixed */
+@keyframes panel-in { from { opacity: 0; transform: translateY(14px) scale(.98); } }
+
+/* =================== Estructura: menú + contenido =================== */
+.app-shell {
+  display: grid; grid-template-columns: var(--side-w) minmax(0, 1fr);
+  transition: grid-template-columns .55s var(--ease);
+  min-height: 100vh; min-height: 100dvh; overflow-x: clip;
+}
+.app-shell.menu-col { --side-w: 96px; }
+.app-shell > main { min-width: 0; padding: clamp(24px, 3.4vw, 48px) clamp(16px, 3.4vw, 48px) 110px; outline: none; }
+.app-shell .vista { max-width: 1240px; margin: 0 auto; }
+
+/* Menú: el vidrio oscuro de LoroAPI, tintado de azul noche AGP */
+.side { position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 14px 0 14px 14px; z-index: 40; }
+.side .gs {
+  --gs-accent: #ffffff; --gs-accent-2: #9ccbff;
+  --gs-tint: rgba(10, 34, 92, .74); --gs-rim: rgba(255, 255, 255, .26);
+  --gs-opaco: #0d2a66; --gs-w-exp: 282px;
+  height: 100%; font-family: var(--font-body);
+}
+.side .gs-glass { background: var(--gs-glass), var(--gs-tint); box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -1px 0 rgba(255,255,255,.06), 0 24px 60px -24px rgba(10, 30, 80, .55); }
+.side .gs-logo {
+  overflow: hidden; border: 0; cursor: pointer; padding: 0;
+  font: 800 12px/1 var(--font-display); letter-spacing: .03em; color: var(--ink);
+  background: #fff;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.45), inset 0 -3px 6px rgba(10,30,90,.18), 0 6px 16px -4px rgba(31,120,240,.6);
+}
+.side .gs-logo img { width: 34px; height: 34px; object-fit: contain; }
+.side .gs-brand b { font: 700 18px/1 var(--font-display); letter-spacing: -.01em; }
+.side .gs-brand small { color: rgba(255,255,255,.78); }
+.side .gs-sec span { color: rgba(255,255,255,.7); }
+.side .gs-item { text-decoration: none; font: inherit; }
+.side button.gs-item { border: 0; text-align: left; width: 100%; }
+.side .gs-item:not([aria-current="page"]):not(.gs-cta):hover { background: rgba(255,255,255,.08); }
+.gs-cta { margin: 4px 0 8px; color: #fff !important; cursor: pointer; font-weight: 750;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--brand) 85%, white), var(--brand-strong)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -2px 6px rgba(9,30,78,.35), var(--sh-brand) !important;
+  transition: transform .15s var(--ease), box-shadow .2s; }
+.gs-cta .gs-ico, .gs-cta .gs-label { color: #fff; font-weight: 750; }
+.side .gs-cta:hover { transform: translateY(-1px); }
+/* El chat de despacho es secundario: vidrio claro sobre el menú, no un segundo primario */
+.gs-cta.verde { background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.1)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.4), inset 0 0 0 1px rgba(255,255,255,.18) !important; }
+.gs-cta.verde:hover { background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.14)) !important; }
+.side .gs-pill--active { background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.12)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.22), 0 6px 14px -6px rgba(0,0,0,.4); }
+.side .gs-pill--hover { background: rgba(255,255,255,.1); }
+.side .gs-count { color: #fff; }
+.gs-estado { cursor: pointer; }
+.gs-estado .led { display: block; width: 9px; height: 9px; border-radius: 50%; background: #c9d6ee; box-shadow: 0 0 0 3px rgba(255,255,255,.2); }
+.gs-estado.ok .led { background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.3), 0 0 12px rgba(74,222,128,.8); }
+.gs-estado.mal .led { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,.3); }
+.gs-estado .gs-label { font-size: 13px; }
+.gs-count.ver { font-family: var(--font-mono); font-size: 11px; }
+.gs-tip { color: var(--ink); font-family: var(--font-body); }
+
+/* Barra superior (celular) */
+.topbar { display: none; }
+
+/* Cabecera de cada vista: título en Baloo 2; el formato va en un badge, no en un rótulo espaciado */
+.hero { max-width: 840px; margin-bottom: 24px; }
+.hero .eyebrow { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 12px; padding: 6px 11px; border-radius: var(--r-pill);
+  font: 700 12.5px/1 var(--font-body); letter-spacing: .01em; color: var(--brand-strong); background: rgba(255,255,255,.78);
+  border: 1px solid rgba(255,255,255,.9); box-shadow: var(--sh-xs); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.hero .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--brand-tint); }
+.hero h1 { margin: 0 0 10px; font: 800 clamp(30px, 3.4vw, 44px)/1.02 var(--font-display); letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+.hero h1 em { font-style: normal; color: var(--brand-strong); }
+.hero .lead { margin: 0; color: var(--fg); font-size: 16px; line-height: 1.55; max-width: 66ch; }
+
+/* Toast */
+.toast-pila { position: fixed; left: 50%; bottom: 22px; z-index: 90; display: flex; flex-direction: column; gap: 8px; align-items: center; translate: -50% 0; pointer-events: none; width: min(560px, calc(100vw - 32px)); }
+.toast {
+  pointer-events: auto; max-width: 100%; padding: 13px 18px 13px 16px; border-radius: var(--r-md); display: flex; gap: 10px; align-items: flex-start; cursor: pointer;
+  background: var(--ink); color: #fff; box-shadow: var(--sh-lg);
+  font: 700 14px/1.45 var(--font-body); white-space: pre-line;
+  animation: toast-in .4s var(--spring) both;
+}
+.toast i { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: #8fc1ff; box-shadow: 0 0 0 3px rgba(143,193,255,.25); }
+.toast.ok i { background: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,.25); }
+.toast.warn i { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251,191,36,.25); }
+.toast.bad { background: var(--danger-fg); }
+.toast.bad i { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,.3); }
+.toast.sale { animation: toast-out .3s var(--ease) both; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+@keyframes toast-out { to { opacity: 0; transform: translateY(10px); } }
+
+/* =================== Capa LoroAPI sobre las utilidades =================== */
+/* Las vistas se escribieron con utilidades de Tailwind (bg-white, border-slate-200…). La escala
+   slate/blue ya está teñida en tailwind.config.ts; aquí se les da el acabado: vidrio, degradados,
+   controles altos y tipografía. */
+.app-ui h1, .app-ui h2, .app-ui h3, .app-ui h4 { font-family: var(--font-display); letter-spacing: -.01em; }
+.app-ui h2.text-sm, .app-ui h3.text-sm, .app-ui h4.text-sm { font-size: 15.5px; line-height: 1.25; }
+.app-ui h3.uppercase, .app-ui h2.uppercase { text-transform: none; letter-spacing: -.01em; font-size: 16px; }
+.app-ui .font-mono { font-family: var(--font-mono); }
+.app-ui a { text-underline-offset: 3px; }
+
+/* Texto chico: legible al sol en el patio */
+.app-ui .text-\[10px\] { font-size: 11.5px; }
+.app-ui .text-\[11px\] { font-size: 12.5px; }
+.app-ui .text-xs { font-size: 12.5px; line-height: 1.45; }
+.app-ui .text-slate-400 { color: var(--fg-muted); }               /* --fg-faint no lleva texto */
+.app-ui .text-slate-300 { color: var(--fg-faint); }
+
+/* Tarjetas: vidrio esmerilado sobre la escena; la anidada queda casi transparente.
+   El desenfoque va en ::before y no en la tarjeta: un backdrop-filter en la tarjeta la volvería
+   el bloque contenedor de los modales `fixed` que viven adentro (botiquín, caja de herramientas). */
+.app-ui main .bg-white.border:is(.rounded-xl, .rounded-2xl) {
+  position: relative; isolation: isolate; background: transparent;
+  border-color: rgba(255, 255, 255, .85); border-radius: var(--r-lg); box-shadow: var(--glass-sh);
+}
+.app-ui main .bg-white.border:is(.rounded-xl, .rounded-2xl)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+}
+.app-ui main .bg-white.border:is(.rounded-xl, .rounded-2xl) .bg-white.border:is(.rounded-xl, .rounded-2xl, .rounded-lg) {
+  background: rgba(255, 255, 255, .62); border-color: var(--border-soft); border-radius: var(--r-md); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8);
+}
+.app-ui main .bg-white.border:is(.rounded-xl, .rounded-2xl) .bg-white.border:is(.rounded-xl, .rounded-2xl)::before { display: none; }
+/* Si la tarjeta contiene un modal abierto, deja de aislar su pila para que el modal quede encima de todo */
+.app-ui main .bg-white.border:is(.rounded-xl, .rounded-2xl):has(.fixed.inset-0) { isolation: auto; }
+.app-ui main .bg-slate-50.border { background-color: rgba(247, 249, 253, .72); border-color: var(--border-soft); }
+.app-ui .lienzo-blanco { background-color: #fff !important; }
+.app-ui .lienzo-blanco::before { display: none !important; }
+/* Dentro de un modal las tarjetas son blancas sólidas */
+.app-ui main .fixed.inset-0 .bg-white.border:is(.rounded-xl, .rounded-2xl) { background: #fff; }
+.app-ui main .fixed.inset-0 .bg-white.border:is(.rounded-xl, .rounded-2xl)::before { display: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .app-ui main .bg-white.border:is(.rounded-xl, .rounded-2xl)::before { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Botones */
+.app-ui button { font-family: var(--font-body); -webkit-tap-highlight-color: transparent; transition: background-color .15s, border-color .15s, color .15s, transform .15s var(--ease), box-shadow .2s; }
+.app-ui button:active:not(:disabled) { transform: scale(.98); }
+.app-ui button:disabled { cursor: not-allowed; }
+/* Primario: degradado 150° de la marca a --brand-strong con sombra de marca */
+.app-ui :is(.bg-blue-600, .bg-blue-500, .bg-blue-700, .bg-indigo-600) { background-image: var(--grad-brand); background-color: var(--brand); }
+.app-ui :is(button, a):is(.bg-blue-600, .bg-blue-500, .bg-blue-700, .bg-indigo-600) { box-shadow: var(--sh-brand-sm); border-color: transparent; }
+.app-ui :is(button, a):is(.bg-blue-600, .bg-blue-500, .bg-blue-700, .bg-indigo-600):hover:not(:disabled) { box-shadow: var(--sh-brand); transform: translateY(-1px); }
+/* Éxito y peligro sólidos: mismo acabado, en su tono */
+.app-ui :is(.bg-emerald-600, .bg-emerald-500) { background-image: linear-gradient(150deg, #12a866, var(--success)); }
+.app-ui :is(button, a):is(.bg-emerald-600, .bg-emerald-500) { box-shadow: 0 3px 10px rgba(7, 148, 85, .24); }
+.app-ui :is(.bg-red-600, .bg-red-500) { background-image: linear-gradient(150deg, var(--danger), var(--danger-fg)); }
+.app-ui :is(button, a):is(.bg-red-600, .bg-red-500) { box-shadow: 0 3px 10px rgba(240, 68, 56, .24); }
+/* Oscuro: tinta AGP */
+/* El botón de cierre de la revisión mensual es la acción principal de su pantalla: primario de marca */
+.app-ui button.bg-\[\#0A2540\] { background-image: var(--grad-brand); box-shadow: var(--sh-brand-sm); }
+.app-ui button.bg-\[\#0A2540\]:hover:not(:disabled) { box-shadow: var(--sh-brand); transform: translateY(-1px); }
+.app-ui :is(button, a):is(.bg-slate-900, .bg-slate-800) { background-image: linear-gradient(150deg, #1c2f4f, var(--ink)); box-shadow: 0 3px 10px rgba(15, 34, 64, .22); }
+/* Bandas y encabezados oscuros: vidrio azul noche (el del menú) */
+.app-ui div.bg-\[\#0A2540\], .app-ui tr.bg-\[\#0A2540\] { background-image: var(--grad-noche); }
+.app-ui main .bg-gradient-to-r.from-\[\#0A2540\] { background-image: linear-gradient(120deg, #0d2a66, var(--brand-deep) 55%, var(--brand-strong)); box-shadow: 0 18px 40px -18px rgba(13, 42, 102, .55), inset 0 1px 0 rgba(255,255,255,.18); border-radius: var(--r-lg); }
+
+/* Campos: 44–48 px, borde de marca y anillo de 3,5 px al enfocar */
+.app-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+.app-ui select, .app-ui textarea {
+  font-family: var(--font-body); color: var(--ink); background-color: var(--surface);
+  border-color: var(--border-strong); border-radius: var(--r-md); min-height: 44px; font-size: 14.5px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.app-ui textarea { min-height: 72px; }
+.app-ui input::placeholder, .app-ui textarea::placeholder { color: var(--fg-muted); }
+.app-ui input:focus, .app-ui select:focus, .app-ui textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3.5px var(--ring); --tw-ring-shadow: 0 0 0 3.5px var(--ring); }
+.app-ui input[type="checkbox"], .app-ui input[type="radio"] { accent-color: var(--brand); width: 18px; height: 18px; }
+.app-ui input:disabled, .app-ui select:disabled, .app-ui textarea:disabled { opacity: .6; background-color: var(--surface-2); }
+.app-ui select { appearance: none; -webkit-appearance: none; padding-right: 36px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235d6f8c' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.app-ui :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+.app-ui input:focus-visible, .app-ui select:focus-visible, .app-ui textarea:focus-visible { outline: none; }
+.app-ui label.block.text-xs, .app-ui label.text-xs.font-semibold { font-size: 12.5px; font-weight: 700; color: var(--fg-muted); }
+
+/* Rótulos ENTREGA / RECIBE de la lista de chequeo: caben con el texto más grande */
+.app-ui span.w-11.text-right { width: auto; min-width: 3.4rem; }
+
+/* Badges en píldora */
+.app-ui span.rounded-full:is(.text-\[10px\], .text-\[11px\], .text-xs) { font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+
+/* Tablas */
+.app-ui table { font-variant-numeric: tabular-nums; }
+.app-ui thead th { font-size: 12px; letter-spacing: .07em; color: var(--fg-muted); font-weight: 700; }
+.app-ui thead.bg-slate-50, .app-ui thead .bg-slate-50 { background-color: rgba(237, 242, 249, .7); }
+.app-ui tbody tr:hover { background-color: var(--brand-soft); }
+
+/* Modales: velo azul marino, panel blanco sólido con radio grande */
+.app-ui .fixed.inset-0.bg-slate-900\/60 { background-color: rgba(15, 34, 64, .42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.app-ui .fixed.inset-0.bg-slate-900\/60 > div:first-of-type { border-radius: var(--r-xl); border-color: rgba(255,255,255,.9); box-shadow: var(--sh-lg), 0 0 0 1px rgba(15, 34, 64, .04); animation: panel-in .35s var(--ease) both; }
+.app-ui .fixed.inset-0 h3 { font-size: 17px; }
+
+/* =================== Celular (≤900 px): barra superior de vidrio azul noche =================== */
+@media (max-width: 900px) {
+  html.tema-app body::before { background: linear-gradient(180deg, rgba(244, 247, 251, .58), rgba(244, 247, 251, .74)), url(/img/escena-panel.webp) center / cover no-repeat; }
+  .app-shell { display: block; }
+  .side { display: none; }
+  .topbar {
+    position: sticky; top: 0; z-index: 40; display: flex; align-items: center; gap: 10px; padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top));
+    background: rgba(10, 34, 92, .82); -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+    border-bottom: 1px solid rgba(255,255,255,.14); box-shadow: inset 0 -1px 0 rgba(255,255,255,.06), 0 10px 24px -16px rgba(10, 30, 80, .7);
+  }
+  .tb-logo { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; overflow: hidden; border: 0; padding: 0;
+    box-shadow: inset 0 -3px 6px rgba(10,30,90,.18), 0 6px 14px -6px rgba(31,120,240,.8); }
+  .tb-logo img { width: 32px; height: 32px; object-fit: contain; }
+  .tb-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 3px 24px 3px 3px; border-radius: 999px;
+    background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+    -webkit-mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .tb-tabs::-webkit-scrollbar { display: none; }
+  .tb-tabs { scroll-snap-type: x proximity; scroll-padding-inline: 12px; }
+  .tb-tabs > * { scroll-snap-align: start; }
+  .tb-tabs button, .tb-tabs a { flex: none; min-height: 40px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 999px;
+    font: 700 13.5px/1 var(--font-body); color: rgba(255,255,255,.82); border: 0; background: none; white-space: nowrap; text-decoration: none; }
+  .tb-tabs button[aria-current="page"] { color: var(--ink); background: #fff; box-shadow: 0 4px 12px -4px rgba(0,0,0,.35); }
+  .tb-qr { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; color: #fff;
+    background: var(--grad-brand); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), var(--sh-brand); }
+  .app-shell > main { padding: 20px 14px 110px; }
+  .hero h1 { font-size: 30px; }
+  .hero .lead { font-size: 15px; }
+}
+
+/* Áreas de toque de 44 px en pantallas táctiles (inspección en el patio) */
+@media (pointer: coarse), (max-width: 640px) {
+  .app-ui main button, .app-ui .fixed.inset-0 button { min-height: 44px; min-width: 44px; }
+  .app-ui main button.p-1, .app-ui .fixed.inset-0 button.p-1 { display: inline-grid; place-items: center; }
+  .app-ui input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), .app-ui select, .app-ui textarea { font-size: 16px; }
+  .app-ui main label:has(> input[type="checkbox"]), .app-ui main label:has(> input[type="radio"]) { min-height: 44px; }
+  /* Enlaces con aspecto de botón (Acta, V4.00, exportar) también de 44 px */
+  .app-ui main a:is(.inline-flex, .flex, [class*="px-"]) { min-height: 44px; display: inline-flex; align-items: center; }
+  .app-ui main table a:is(.inline-flex, .flex, [class*="px-"]) { min-height: 40px; }
+  /* Texto de etiquetas y estados legible al sol: 15–16 px */
+  .app-ui main label.text-xs, .app-ui main label.block { font-size: 15px; }
+  .app-ui main .tri { font-size: 13px; }
+  .app-ui main .text-\[10px\], .app-ui main .text-\[11px\] { font-size: 12.5px; }
+  .app-ui main .text-xs { font-size: 14.5px; }
+}
+
+/* Diagrama de daños en el celular: silueta más grande (se desliza a los lados) y pines de 36 px */
+@media (max-width: 640px), (pointer: coarse) {
+  .lienzo-silueta { min-width: 620px; }
+  .pin-dano { width: 36px !important; height: 36px !important; font-size: 13px !important; }
+}
+
+/* Esqueleto de carga */
+.esqueleto { background: linear-gradient(100deg, rgba(15,34,64,.06) 30%, rgba(15,34,64,.12) 50%, rgba(15,34,64,.06) 70%); background-size: 300% 100%; animation: esqueleto 1.4s ease-in-out infinite; }
+@keyframes esqueleto { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* Visor del escáner QR (html5-qrcode inserta su <video>) */
+.visor-qr video { width: 100% !important; height: 100% !important; object-fit: cover; }
+.visor-qr #qr-shaded-region { border-color: rgba(10, 20, 40, .45) !important; }
+
+/* Campos marcados como inválidos */
+.app-ui [aria-invalid="true"] { border-color: var(--danger) !important; box-shadow: 0 0 0 3px var(--danger-bg) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell, .vista-entra, .animate-fadeIn, .toast, .app-ui .fixed.inset-0 > div, .esqueleto { transition: none !important; animation: none !important; }
+  .app-ui button { transition: none; }
+}
+
+@media print {
+  html.tema-app body { background: #fff; color: #000; }
+  html.tema-app body::before { display: none; }
+  .side, .topbar, .toast-pila { display: none !important; }
+  .acta-bloque, .acta-bloque table, .acta-bloque tr { break-inside: avoid; page-break-inside: avoid; }
+}

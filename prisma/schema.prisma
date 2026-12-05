@@ -1,0 +1,278 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Vehiculo {
+  placa              String   @id
+  tipoPlantilla      String   // AUTOMOVIL, KANGOO, PLATON, FURGON, CARPA
+  marca              String
+  modelo             String
+  clase              String   // Automóvil, Camioneta, Camión, Utilitario
+  chasisVin          String
+  motor              String
+  cilindraje         String
+  color              String
+  combustible        String   // Corriente, Extra, N/A
+  tipoEnergia        String   // Diesel, Eléctrico, Híbrido, Gas, Otro
+  kilometrajeActual  Int      @default(0)
+  propietario        String   @default("AGP REPRESENTACIONES S.A.S.")
+  idPropietario      String   @default("") // NIT real del propietario; vacío hasta cargarlo
+  fechaCompra        String?
+  qrToken            String   @unique
+  habilitadoHseq     Boolean  @default(true)
+  bloqueoMotivo      String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  entregas           EntregaRecepcion[]
+  recorridos         AsignacionRecorrido[]
+  alertasHseq        AlertaHseq[]
+  danos              DanoExterior[]
+  fichaRevision      FichaRevisionItem[]
+  revisionesMensuales RevisionMensual[]
+}
+
+model Conductor {
+  id                 String   @id @default(cuid())
+  nombres            String
+  identificacion     String?  @unique
+  licenciaNumero     String?
+  licenciaVigencia   String?
+  telefono           String?
+  activo             Boolean  @default(true)
+  autorizadoHseq     Boolean  @default(true)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  entregasRealizadas EntregaRecepcion[] @relation("EntregaConductor")
+  entregasRecibidas  EntregaRecepcion[] @relation("RecibeConductor")
+  recorridos         AsignacionRecorrido[]
+}
+
+model EntregaRecepcion {
+  id                     String    @id @default(cuid())
+  vehiculoPlaca          String
+  vehiculo               Vehiculo  @relation(fields: [vehiculoPlaca], references: [placa], onDelete: Restrict)
+  quienEntregaId         String
+  quienEntrega           Conductor @relation("EntregaConductor", fields: [quienEntregaId], references: [id])
+  quienRecibeId          String
+  quienRecibe            Conductor @relation("RecibeConductor", fields: [quienRecibeId], references: [id])
+  fechaEntrega           DateTime  @default(now())
+  kilometraje            Int
+  tipoEvento             String    @default("ENTREGA") // ENTREGA, RECEPCION
+  observacionesGenerales String?
+  firmaEntrega           String?
+  firmaRecibe            String?
+  estadoAprobacion       String    @default("APROBADO") // APROBADO, OBSERVADO, BLOQUEADO_HSEQ
+  fotoOdometroUrl        String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  documentos             ChecklistDocumentos?
+  chips                  ChecklistChips?
+  elementos              ChecklistElementosMinimos?
+  danos                  DanoExterior[]
+
+  @@index([vehiculoPlaca, fechaEntrega])
+}
+
+model ChecklistDocumentos {
+  id                          String           @id @default(cuid())
+  entregaId                   String           @unique
+  entrega                     EntregaRecepcion @relation(fields: [entregaId], references: [id], onDelete: Cascade)
+  tarjetaPropiedadEntrega     String           @default("OK") // OK, NOK, NA
+  tarjetaPropiedadRecibe      String           @default("OK")
+  manualVehiculoEntrega       String           @default("OK")
+  manualVehiculoRecibe        String           @default("OK")
+  soatEntrega                 String           @default("OK")
+  soatRecibe                  String           @default("OK")
+  polizaTodoRiesgoEntrega     String           @default("OK")
+  polizaTodoRiesgoRecibe      String           @default("OK")
+  tecnomecanicaEntrega        String           @default("OK")
+  tecnomecanicaRecibe         String           @default("OK")
+  revisionGasesEntrega        String           @default("OK")
+  revisionGasesRecibe         String           @default("OK")
+  picoPlacaSolidarioEntrega   String           @default("NA")
+  picoPlacaSolidarioRecibe    String           @default("NA")
+  stickerSegurosEntrega       String           @default("OK")
+  stickerSegurosRecibe        String           @default("OK")
+  observaciones               String?
+}
+
+model ChecklistChips {
+  id                          String           @id @default(cuid())
+  entregaId                   String           @unique
+  entrega                     EntregaRecepcion @relation(fields: [entregaId], references: [id], onDelete: Cascade)
+  chipPeajeEntrega            String           @default("OK")
+  chipPeajeRecibe             String           @default("OK")
+  chipGasolinaEntrega         String           @default("OK")
+  chipGasolinaRecibe          String           @default("OK")
+  chipSatelitalEntrega        String           @default("OK")
+  chipSatelitalRecibe         String           @default("OK")
+  observaciones               String?
+}
+
+model ChecklistElementosMinimos {
+  id                          String           @id @default(cuid())
+  entregaId                   String           @unique
+  entrega                     EntregaRecepcion @relation(fields: [entregaId], references: [id], onDelete: Cascade)
+  cableReinicioEntrega        String           @default("OK")
+  cableReinicioRecibe         String           @default("OK")
+  extintorEntrega             String           @default("OK")
+  extintorRecibe              String           @default("OK")
+  gatoHidraulicoEntrega       String           @default("OK")
+  gatoHidraulicoRecibe        String           @default("OK")
+  linternaEntrega             String           @default("OK")
+  linternaRecibe              String           @default("OK")
+  llantaRepuestoEntrega       String           @default("OK")
+  llantaRepuestoRecibe        String           @default("OK")
+  botiquinEntrega             String           @default("OK")
+  botiquinRecibe              String           @default("OK")
+  botiquinDetalle             String?          // JSON con [{ elemento, garantia, conforme }]
+  cajaHerramientasEntrega     String           @default("OK")
+  cajaHerramientasRecibe      String           @default("OK")
+  cajaHerramientasDetalle     String?          // JSON con [{ elemento, estado, conforme }]
+  observaciones               String?
+}
+
+model DanoExterior {
+  id                 String            @id @default(cuid())
+  entregaId          String?
+  entrega            EntregaRecepcion? @relation(fields: [entregaId], references: [id], onDelete: SetNull)
+  vehiculoPlaca      String
+  vehiculo           Vehiculo          @relation(fields: [vehiculoPlaca], references: [placa], onDelete: Restrict)
+  tipoCodigo         String            // R, G, A, T, M, PS, O
+  nombreCodigo       String            // Rayón, Golpe, Abolladura, Roto, Manchado, Pintura salteada, Otro
+  coordX             Float             // Porcentaje 0 a 100 horizontal
+  coordY             Float             // Porcentaje 0 a 100 vertical
+  vista              String            @default("VISTA_1") // VISTA_1, VISTA_2
+  fotoUrl            String?
+  severidad          String            @default("LEVE") // LEVE, MODERADO, GRAVE
+  esPreexistente     Boolean           @default(false)
+  notas              String?
+  createdAt          DateTime          @default(now())
+
+  @@index([vehiculoPlaca])
+}
+
+model AsignacionRecorrido {
+  id                     String    @id @default(cuid())
+  vehiculoPlaca          String
+  vehiculo               Vehiculo  @relation(fields: [vehiculoPlaca], references: [placa], onDelete: Restrict)
+  conductorId            String
+  conductor              Conductor @relation(fields: [conductorId], references: [id])
+  fecha                  DateTime  @default(now())
+  puntoInicial           String    // Sede Principal, Bodega Yumbo, etc.
+  puntoEntrega           String    // Cliente X, Zona Franca, etc.
+  puntoFinal             String    // Bodega Yumbo, Sede Bogotá, etc.
+  horaInicio             String    // HH:MM formato real
+  horaFin                String?   // HH:MM formato real
+  kilometrajeInicio      Int?
+  kilometrajeFin         Int?
+  estado                 String    @default("EN_CURSO") // PROGRAMADO, EN_CURSO, FINALIZADO, BLOQUEADO_HSEQ
+  momentoNovedad         String    @default("SIN_NOVEDAD") // SIN_NOVEDAD, AL_INICIO, EN_RUTA, AL_FINAL
+  observacionesNovedades String?   // "Sin novedad" o descripción
+  severidadNovedad       String    @default("SIN_NOVEDAD") // SIN_NOVEDAD, LEVE, ALERTA_HSEQ, CRITICA
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  @@index([vehiculoPlaca, estado])
+  @@index([conductorId, estado])
+}
+
+model AlertaHseq {
+  id                 String    @id @default(cuid())
+  vehiculoPlaca      String
+  vehiculo           Vehiculo  @relation(fields: [vehiculoPlaca], references: [placa], onDelete: Restrict)
+  origen             String    // INSPECCION_ENTREGA, RECORRIDO_NOVEDAD, ELEMENTO_FALTANTE
+  titulo             String
+  descripcion        String
+  severidad          String    @default("ALTA") // MEDIA, ALTA, CRITICA
+  bloqueoActivo      Boolean   @default(true)
+  resuelto           Boolean   @default(false)
+  ordenMantoId       String?   // Vínculo con MantoIA si aplica
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  @@index([vehiculoPlaca, resuelto])
+}
+
+model AuditLog {
+  id                 String    @id @default(cuid())
+  entidad            String    // VEHICULO, ENTREGA, RECORRIDO, ALERTA
+  entidadId          String
+  accion             String    // CREAR, INSPECCIONAR, BLOQUEAR, DESPACHAR, EXPORTAR_ISO
+  actor              String    // Nombre o Agente ("VehicleProfileAgent", "HseqSentinelAgent", etc.)
+  detalles           String?
+  timestamp          DateTime  @default(now())
+
+  @@index([timestamp])
+}
+
+
+// ============================================================
+// FORMATO CONTROL Y REVISIÓN DE VEHÍCULOS V3.00 (revisión mensual)
+// ============================================================
+
+// Datos fijos de cada ítem de la ficha anual del vehículo (columnas B–D del formato):
+// fechas de documentos, número y ubicación de chips, km de mantenimientos, garantías.
+model FichaRevisionItem {
+  id                 String   @id @default(cuid())
+  vehiculoPlaca      String
+  vehiculo           Vehiculo @relation(fields: [vehiculoPlaca], references: [placa], onDelete: Restrict)
+  seccion            String   // DOCUMENTOS, CHIPS, PERIODICAS, ELEMENTOS, BOTIQUIN, ACCESORIOS
+  itemKey            String
+  fechaExpedicion    String?  // AAAA-MM-DD o "N/A"
+  fechaVencimiento   String?  // AAAA-MM-DD o "N/A"
+  entidad            String?  // Entidad y/o lugar de revisión
+  numero             String?  // No. del chip
+  ubicacion          String?  // Ubicación del chip
+  garantia           String?  // AAAA-MM-DD, "N/A" o "Indefinido"
+  kmInicial          Int?
+  kmCambio           Int?
+  observaciones      String?
+  updatedAt          DateTime @updatedAt
+
+  @@unique([vehiculoPlaca, seccion, itemKey])
+}
+
+// Una revisión por vehículo y mes (columnas ENE…DIC del formato).
+model RevisionMensual {
+  id                 String   @id @default(cuid())
+  vehiculoPlaca      String
+  vehiculo           Vehiculo @relation(fields: [vehiculoPlaca], references: [placa], onDelete: Restrict)
+  anio               Int
+  mes                Int      // 1 a 12
+  fechaRevision      DateTime
+  revisor            String   // Personal de logística o jefe de planta
+  cargoRevisor       String?
+  kilometraje        Int
+  resultado          String   @default("CONFORME") // CONFORME, CON_NOVEDADES, NO_CONFORME
+  totalItems         Int      @default(0)
+  totalNok           Int      @default(0)
+  observaciones      String?
+  firmaRevisor       String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  items              RevisionMensualItem[]
+
+  @@unique([vehiculoPlaca, anio, mes])
+}
+
+model RevisionMensualItem {
+  id                 String          @id @default(cuid())
+  revisionId         String
+  revision           RevisionMensual @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  seccion            String
+  itemKey            String
+  estado             String          @default("OK") // OK, NOK, NA
+  nota               String?
+
+  @@unique([revisionId, seccion, itemKey])
+}

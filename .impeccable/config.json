@@ -1,0 +1,57 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "hero-eyebrow-chip",
+        "value": "*",
+        "files": [
+          "public/entrada/index.html"
+        ],
+        "createdAt": "2026-11-12T15:50:29.068Z",
+        "reason": "Claude: landing-src/BRIEF.md — the time label on each section is the log timestamp the page's narrative is built on (rhythmic cut-list grammar), not a SaaS kicker"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "ibm plex mono",
+        "files": [
+          "public/entrada/index.html",
+          "public/entrada/entrada.css"
+        ],
+        "createdAt": "2026-11-15T08:10:29.480Z",
+        "reason": "Claude: landing-src/BRIEF.md: the public landing has its own log typography (Barlow Condensed + IBM Plex Mono) on purpose; the app keeps Inter as in DESIGN.md"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "barlow condensed",
+        "files": [
+          "public/entrada/index.html",
+          "public/entrada/entrada.css"
+        ],
+        "createdAt": "2026-11-15T08:10:29.481Z",
+        "reason": "Claude: landing-src/BRIEF.md: the public landing has its own log typography (Barlow Condensed + IBM Plex Mono) on purpose; the app keeps Inter as in DESIGN.md"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "Barlow Condensed",
+        "files": [
+          "public/entrada/index.html",
+          "public/entrada/entrada.css"
+        ],
+        "createdAt": "2026-11-15T08:10:29.481Z",
+        "reason": "Claude: landing-src/BRIEF.md: the public landing has its own log typography (Barlow Condensed + IBM Plex Mono) on purpose; the app keeps Inter as in DESIGN.md"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "IBM Plex Mono",
+        "files": [
+          "public/entrada/index.html",
+          "public/entrada/entrada.css"
+        ],
+        "createdAt": "2026-11-15T08:10:29.481Z",
+        "reason": "Claude: landing-src/BRIEF.md: the public landing has its own log typography (Barlow Condensed + IBM Plex Mono) on purpose; the app keeps Inter as in DESIGN.md"
+      }
+    ]
+  }
+}
